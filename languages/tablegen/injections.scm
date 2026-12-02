@@ -9,8 +9,8 @@
 ;; parser side they produce indistinguishable values. The two cases below
 ;; therefore key on different signals and cannot be collapsed:
 ;;   Case 1 — declared type is literally `code`, so any [{ ... }] is C++.
-;;   Case 2 — declared type is `string` (or anything else), so we instead
-;;            gate on a known C++-carrying ODS field name.
+;;   Case 2 — declared type is not `code` (in practice `string`), so we
+;;            instead gate on a known C++-carrying ODS field name.
 ;; Counter-example deliberately NOT injected: `string assemblyFormat = "..."`
 ;; is the op assembly DSL, not C++.
 ;; ---------------------------------------------------------------------------
@@ -18,18 +18,22 @@
 ;; Case 1: field declared with `code` type — always C++.
 ;;   code extraClassDeclaration = [{ ... }];
 (field_declaration
-  (type) @_type
-  (code_literal (code_chunk) @injection.content)
+  type: (type) @_type
+  value: (code_literal (code_chunk) @injection.content)
   (#eq? @_type "code")
   (#set! injection.language "cpp")
   (#set! injection.combined))
 
-;; Case 2: field declaration (any type, in practice `string`) whose name is
-;; a known C++-carrying ODS key.
+;; Case 2: non-`code` field declaration (in practice `string`) whose name is
+;; a known C++-carrying ODS key. Guarding `#not-eq? @_type "code"` keeps Case 1
+;; and Case 2 mutually exclusive so `code extraClassDeclaration = [{ ... }];`
+;; is not injected twice.
 ;;   string builders = [{ ... }];
 (field_declaration
-  (identifier) @_name
-  (code_literal (code_chunk) @injection.content)
+  type: (type) @_type
+  name: (identifier) @_name
+  value: (code_literal (code_chunk) @injection.content)
+  (#not-eq? @_type "code")
   (#match? @_name
     "^(extraClassDeclaration|extraClassDefinition|extraTraitClassDeclaration|extraSharedClassDeclaration|builders|verify)$")
   (#set! injection.language "cpp")
@@ -38,8 +42,8 @@
 ;; Case 3: standalone let-assignment with a known C++-carrying ODS key.
 ;;   let builders = [{ ... }];
 (let_assignment
-  (identifier) @_name
-  (code_literal (code_chunk) @injection.content)
+  name: (identifier) @_name
+  value: (code_literal (code_chunk) @injection.content)
   (#match? @_name
     "^(extraClassDeclaration|extraClassDefinition|extraTraitClassDeclaration|extraSharedClassDeclaration|builders|verify)$")
   (#set! injection.language "cpp")
@@ -49,8 +53,8 @@
 ;;   let builders = [{ ... }],
 ;;       verify = [{ ... }] in { ... }
 (let_item
-  (identifier) @_name
-  (code_literal (code_chunk) @injection.content)
+  name: (identifier) @_name
+  value: (code_literal (code_chunk) @injection.content)
   (#match? @_name
     "^(extraClassDeclaration|extraClassDefinition|extraTraitClassDeclaration|extraSharedClassDeclaration|builders|verify)$")
   (#set! injection.language "cpp")

@@ -16,7 +16,7 @@
 
 ;; Separate from `around` because `body` is also satisfied by a bare `;`.
 (class_definition
-  (body
+  body: (body
     "{"
     _* @class.inside
     "}"))
@@ -32,15 +32,13 @@
 ;; Named records. The predicates match `outline.scm`: `?` is the unset value
 ;; and `""` an empty computed name, so neither identifies a record.
 ((def_definition
-  "def"
-  . (object_name) @_name) @function.around
+  name: (object_name) @_name) @function.around
   (#not-eq? @_name "?")
   (#not-eq? @_name "\"\""))
 
 ((def_definition
-  "def"
-  . (object_name) @_name
-  (body
+  name: (object_name) @_name
+  body: (body
     "{"
     _* @function.inside
     "}"))
@@ -49,8 +47,7 @@
 
 ;; `defm` ends at `;` and has no body, so it contributes `around` only.
 ((defm_definition
-  "defm"
-  . (object_name) @_name) @function.around
+  name: (object_name) @_name) @function.around
   (#not-eq? @_name "?")
   (#not-eq? @_name "\"\""))
 

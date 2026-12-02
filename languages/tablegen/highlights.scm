@@ -48,8 +48,6 @@
 (let_mode) @keyword
 
 ;; Identifier fallback — keep BEFORE the specific identifier rules below.
-;; Zed's tree-sitter highlighter uses last-match-wins: later captures for the
-;; same identifier node override this fallback.
 (identifier) @variable
 
 ;; Broad heuristic — keep before context-specific and definition-name rules so
@@ -62,30 +60,23 @@
 (variable_substitution) @variable.special
 (variable_name) @variable.special
 
-;; Template parameters — capture only the LHS name, not default-value refs.
-(template_parameter (type) . (identifier) @variable.parameter)
+;; Template parameters and foreach iteration variables
+(template_parameter name: (identifier) @variable.parameter)
+(foreach_statement variable: (identifier) @variable.parameter)
 
-;; Foreach iteration variable — capture only the first named child before `=`.
-(foreach_statement . (identifier) @variable.parameter)
+;; Member access, record fields, let target fields, and named arguments
+(value_suffix_dot field: (identifier) @property)
+(field_declaration name: (identifier) @property)
+(let_assignment name: (identifier) @property)
+(let_item name: (identifier) @property)
+(named_argument name: (identifier) @property)
 
-;; Member access: `Foo.bar`
-(value_suffix_dot (identifier) @property)
-
-;; Field declarations — capture only the declared field name, not RHS refs.
-(field_declaration (type) . (identifier) @property)
-
-;; Named arguments — capture only the argument name, not RHS refs.
-(named_argument . (identifier) @property)
-
-;; Let / defvar bindings — capture only LHS names, not RHS refs.
-(let_assignment . (identifier) @variable)
-(let_assignment . (let_mode) . (identifier) @variable)
-(let_item . (identifier) @variable)
-(let_item . (let_mode) . (identifier) @variable)
-(defvar_statement . (identifier) @variable)
+;; Local variable bindings — keep AFTER UPPER_CASE heuristic so `defvar FOO`
+;; stays `@variable` while RHS references are untouched.
+(defvar_statement name: (identifier) @variable)
 
 ;; Types
-(type) @type
+(type name: (identifier) @type)
 
 [
   "bit"
@@ -98,28 +89,30 @@
 ] @type.builtin
 
 ;; Definition names — parser-aligned highlight groups.
-;; `object_name` accepts paste expressions (`def NAME#"x"`), string literals
-;; (`def "literal"`), and anonymous defs (`def : Parent`). Only the bare
-;; identifier form is highlighted here; other forms are valid but uncolored.
-(class_definition (identifier) @type)
-(def_definition (object_name (identifier) @constant))
-(multiclass_definition (identifier) @function)
-(defm_definition (object_name (identifier) @type))
-(defset_definition (identifier) @type)
-(deftype_definition (identifier) @type)
+;; `object_name` accepts paste expressions (`def NAME#"x"`), suffixed values
+;; (`def Rec.name`), string literals (`def "literal"`), and anonymous defs
+;; (`def : Parent`). Anchoring `. (identifier) .` highlights only the bare
+;; single-identifier form; other forms keep their expression highlighting.
+(class_definition name: (identifier) @type)
+(def_definition name: (object_name . (identifier) @constant .))
+(multiclass_definition name: (identifier) @function)
+(defm_definition name: (object_name . (identifier) @constant .))
+(defset_definition name: (identifier) @constant)
+(deftype_definition name: (identifier) @type)
 
 ;; Parent class references
-(parent_class (identifier) @type)
+(parent_class name: (identifier) @type)
 
 ;; Anonymous records
-(anonymous_record (identifier) @type)
+(anonymous_record name: (identifier) @type)
 
 ;; Bang operators / built-in functions.
-;; `!cond` lives in its own grammar node (`cond_operator_call`) instead of the
-;; flat `bang_operator` choice, so it needs an explicit anonymous-token rule
-;; to receive the same highlight.
+;; `!cond` (`cond_operator_call`) and `!switch` (`switch_operator_call`) live
+;; in their own grammar nodes instead of the flat `bang_operator` choice, so
+;; they need explicit anonymous-token rules to receive the same highlight.
 (bang_operator) @function
 "!cond" @function
+"!switch" @function
 
 ;; Operators
 [
@@ -162,34 +155,21 @@
 ;;
 ;; Dialect identification lives in the queries rather than the grammar, so the
 ;; TableGen parser stays dialect-agnostic and these ODS heuristics can change
-;; without a parser release. The alternation strings below cannot be wrapped
-;; and are the one place this file exceeds 80 columns.
+;; without a parser release. The alternation string below cannot be wrapped
+;; and is the one place this file exceeds 80 columns.
+;;
+;; Upstream's `@property.builtin` overrides for common ODS fields flatten into
+;; `@property` here because Zed's official capture table has no
+;; `@property.builtin` and `field_declaration`, `let_assignment`, and `let_item`
+;; already capture their target field as `@property`.
 ;; ---------------------------------------------------------------------------
 
 ;; Common MLIR ODS base classes
-(parent_class (identifier) @type.builtin
+(parent_class name: (identifier) @type.builtin
   (#match? @type.builtin
     "^(Op|Pattern|Pat|Intrinsic|Attr|AttrDef|TypeDef|Dialect|Interface|OpInterface|AttrInterface|TypeInterface|Constraint|Pred|Property)$"))
 
 ;; ODS def names that follow the "Op" / "Type" / "Attr" suffix convention
-(def_definition (object_name (identifier) @type)
+(def_definition name: (object_name . (identifier) @type .)
   (#match? @type
     "Op$|Type$|Attr$"))
-
-;; Common ODS field names — Op / TypeDef / AttrDef / Dialect surface.
-;; Split by rough category to keep the predicates readable.
-(field_declaration (type) . (identifier) @property
-  (#match? @property
-    "^(arguments|results|regions|successors|parameters|traits|builders)$"))
-(field_declaration (type) . (identifier) @property
-  (#match? @property
-    "^(summary|description|opName|mnemonic|cppNamespace|cppClassName|dependentDialects)$"))
-(field_declaration (type) . (identifier) @property
-  (#match? @property
-    "^(assemblyFormat|extraClassDeclaration|extraClassDefinition)$"))
-(field_declaration (type) . (identifier) @property
-  (#match? @property
-    "^(hasCustomAssemblyFormat|skipDefaultBuilders|hasVerifier|hasRegionVerifier|hasCanonicalizer|hasCanonicalizeMethod|hasFolder|hasOperandAccessFunctions)$"))
-(field_declaration (type) . (identifier) @property
-  (#match? @property
-    "^(useCustomTypePrinterParser|useDefaultAttributePrinterParser|useDefaultTypePrinterParser)$"))
