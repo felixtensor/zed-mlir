@@ -144,7 +144,7 @@ fn pdll_completion_highlight(completion: &Completion) -> Option<&'static str> {
     }
 
     if matches!(kind, CompletionKind::Class) && detail == Some("pattern metadata") {
-        return Some("variable");
+        return Some("keyword");
     }
 
     if matches!(kind, CompletionKind::Class) && detail.is_none() {
@@ -399,10 +399,10 @@ mod tests {
     #[test]
     fn pdll_pattern_metadata() {
         let c = completion("benefit", CompletionKind::Class, Some("pattern metadata"));
-        assert_eq!(pdll_completion_highlight(&c), Some("variable"));
+        assert_eq!(pdll_completion_highlight(&c), Some("keyword"));
 
         let c = completion("recursion", CompletionKind::Class, Some("pattern metadata"));
-        assert_eq!(pdll_completion_highlight(&c), Some("variable"));
+        assert_eq!(pdll_completion_highlight(&c), Some("keyword"));
     }
 
     #[test]
