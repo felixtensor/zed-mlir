@@ -22,3 +22,23 @@ jobs:
       - run: cargo test --lib
       - run: cargo clippy --target wasm32-wasip2 -- -D warnings
       - run: cargo build --target wasm32-wasip2
+
+  queries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tree-sitter CLI
+        env:
+          TREE_SITTER_VERSION: v0.27.2
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "https://github.com/tree-sitter/tree-sitter/releases/download/${TREE_SITTER_VERSION}/tree-sitter-linux-x64.gz" \
+            | gunzip > "$HOME/.local/bin/tree-sitter"
+          chmod +x "$HOME/.local/bin/tree-sitter"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/tree-sitter" --version
+
+      - name: Check Tree-sitter queries against pinned grammars
+        run: ./scripts/check-queries.sh
