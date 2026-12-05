@@ -19,7 +19,7 @@ commit = "ff867f0584d7088b4985ccfb2dbfac683817b25b"
 
 [grammars.pdll]
 repository = "https://github.com/felixtensor/tree-sitter-pdll"
-commit = "bea4c26983b63c93b5a597870b08bc2191f7e4d0"
+commit = "cf66af9fa98a4c1654ee8fa6a24998bd52444ccb"
 
 [language_servers.mlir-lsp-server]
 name = "mlir-lsp-server"
