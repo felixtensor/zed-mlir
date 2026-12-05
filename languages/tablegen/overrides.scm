@@ -5,7 +5,7 @@
 ;; inside the comment scope; block comments and strings have explicit closing
 ;; delimiters and use non-inclusive captures. `[{ ... }]` code literals are
 ;; intentionally not captured as `@string` (even though `highlights.scm`
-;; maps `code_chunk` to `@string`) so quotes and brackets keep their normal
+;; maps `code_literal` to `@string`) so quotes and brackets keep their normal
 ;; editing behavior inside C++ fragments, assembly formats, and descriptions.
 ;; ---------------------------------------------------------------------------
 
