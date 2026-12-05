@@ -55,9 +55,14 @@
 ((identifier) @type
   (#match? @type "^_*[A-Z][A-Z0-9_]+$"))
 
-;; Variable substitution (`$foo` / `$0` inside code_literal, `$bare` in DAG)
-;; These are single-token nodes in the grammar, matching VS Code's `(\$\w+)\b`.
-(variable_substitution) @variable.special
+;; Variable substitution (`$foo` / `$0` inside code_literal, `$bare` in DAG).
+;; Capturing the strictly narrower `"$"` and `substitution_name` children of
+;; `variable_substitution` keeps `@variable.special` layered above injected C++
+;; `(identifier)` captures (which span the full `$foo` token) in Zed's
+;; highlight stack while preserving identical coloring in non-injected blocks.
+(variable_substitution
+  "$" @variable.special
+  name: (substitution_name) @variable.special)
 (variable_name) @variable.special
 
 ;; Template parameters and foreach iteration variables
@@ -145,7 +150,11 @@
 ;; Literals
 (string_literal) @string
 (escape_sequence) @string.escape
-(code_chunk) @string
+;; Capture the whole `code_literal` (rather than individual `code_chunk`
+;; siblings) so the outer `@string` layer starts once at `[{` before any
+;; injected C++ capture; otherwise a `code_chunk` resuming after `$var` inside
+;; a C++ comment would sort after the comment start and override its tail.
+(code_literal) @string
 (integer_literal) @number
 (boolean_literal) @boolean
 (unset_value) @constant.builtin

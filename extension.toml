@@ -15,7 +15,7 @@ commit = "8c207240107c4b1411e03a21f852813150eecacd"
 
 [grammars.tablegen]
 repository = "https://github.com/felixtensor/tree-sitter-tablegen"
-commit = "b5ba0d9d83f055f8b461865fc538ea64eb7810a7"
+commit = "ff867f0584d7088b4985ccfb2dbfac683817b25b"
 
 [grammars.pdll]
 repository = "https://github.com/felixtensor/tree-sitter-pdll"
