@@ -11,7 +11,7 @@ repository = "https://github.com/felixtensor/zed-mlir"
 
 [grammars.mlir]
 repository = "https://github.com/felixtensor/tree-sitter-mlir"
-commit = "8c207240107c4b1411e03a21f852813150eecacd"
+commit = "3153ed12c15f87d75def95d226880daf68d93212"
 
 [grammars.tablegen]
 repository = "https://github.com/felixtensor/tree-sitter-tablegen"
