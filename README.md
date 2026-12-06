@@ -65,7 +65,7 @@ See [Language Server Setup](docs/LANGUAGE_SERVER.md#disable-lsp) for details.
 
 ### LSP code intelligence
 
-Install `mlir-lsp-server`, `mlir-pdll-lsp-server`, and `tblgen-lsp-server` to enable the LSP features supported by each language. Configure each server's binary path in Zed; alternatively, make the containing directory available on the worktree's `$PATH`. See [Language Server Setup](docs/LANGUAGE_SERVER.md#configure-lsp) for the capability matrix, build instructions, settings, and [SSH remote development](docs/REMOTE_DEVELOPMENT.md).
+Install `mlir-lsp-server`, `mlir-pdll-lsp-server`, and `tblgen-lsp-server` to enable the LSP features supported by each language. Set each server's `settings.path` in Zed (or make the containing directory available on the worktree's `$PATH`). See [Language Server Setup](docs/LANGUAGE_SERVER.md#configure-zed) for the capability matrix, build instructions, settings, and [SSH remote development](docs/REMOTE_DEVELOPMENT.md).
 
 ### Vim mode
 
