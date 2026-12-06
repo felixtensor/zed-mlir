@@ -39,6 +39,7 @@
   (float_type)
   (integer_type)
   (index_type)
+  (mxi8_type)
   (none_type)
   (token_type)
 ] @type.builtin
@@ -224,6 +225,7 @@
 [
   "="
   "->"
+  "=>"
   "::"
 ] @operator
 
