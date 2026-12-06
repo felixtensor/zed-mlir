@@ -101,12 +101,11 @@ separate build command.
 
 ### Configure Zed
 
-Configure each server under `lsp.<server-id>` in Zed's `settings.json`. The
-extension resolves the executable in this order:
+Configure each server under `lsp.<server-id>` in Zed's `settings.json`.
 
-1. `binary.path`
-2. `settings.path`
-3. The worktree's `$PATH`
+To use the extension's structured `settings.*` options and automatic
+compilation-database detection, select the executable via `settings.path` or
+the worktree's `$PATH`, and omit `binary.path` and `binary.arguments`.
 
 #### Extension Settings
 
@@ -118,14 +117,22 @@ extension resolves the executable in this order:
 | `log` | `string` | All | Log verbosity: `"error"`, `"info"`, or `"verbose"` |
 | `pretty` | `bool` | All | Pretty-print JSON output |
 
-All fields are optional. When `compilation_database` is unset and
-`binary.arguments` does not already contain the corresponding database flag,
-the extension searches the worktree's `build/` and `out/` directories for the
-TableGen or PDLL compilation database.
+All fields are optional. When `compilation_database` is unset, the extension
+searches the worktree's `build/` and `out/` directories for the TableGen or
+PDLL compilation database.
 
-Zed's native `binary.path`, `binary.arguments`, and `binary.env` fields are also
-supported. `binary.path` selects the executable, `binary.arguments` supplies
-launch arguments, and `binary.env` overrides matching environment variables.
+#### Native Zed `binary` Overrides
+
+Zed's native `binary.path`, `binary.arguments`, and `binary.env` fields are
+handled directly by Zed:
+
+- Setting `binary.path` launches that executable directly and bypasses the
+  extension's command resolver — structured `settings.*` options and
+  compilation-database auto-detection do not apply.
+- Setting `binary.arguments` replaces the entire launch argument list generated
+  by the extension; treat it as the complete list of flags to pass to the
+  server.
+- `binary.env` overlays matching environment variables in either mode.
 
 #### Example
 

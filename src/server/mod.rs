@@ -20,7 +20,7 @@ use zed_extension_api::{self as zed, serde_json, settings::LspSettings, Result, 
 /// Unknown-to-server fields are parsed but ignored by that server.
 #[derive(Debug, Default, Deserialize)]
 pub struct ServerSettings {
-    /// Path to the server binary (alternative to `binary.path`).
+    /// Path to the server binary (preferred over `binary.path` when using structured `settings`).
     pub path: Option<String>,
     /// Path to the compilation-database YAML file (tblgen / pdll only).
     pub compilation_database: Option<String>,
@@ -70,7 +70,10 @@ pub trait LanguageServer {
         None
     }
 
-    /// Resolve the command, with `binary.arguments` taking full flag ownership.
+    /// Resolve the server command from structured `settings` and worktree `$PATH`.
+    ///
+    /// Note: Zed handles `binary.path` (bypassing this resolver) and
+    /// `binary.arguments` (replacing the returned argument list) directly in the host.
     fn resolve_command(&self, worktree: &Worktree) -> Result<zed::Command> {
         let lsp_settings = LspSettings::for_worktree(self.id(), worktree).ok();
 
@@ -154,7 +157,7 @@ pub trait LanguageServer {
             format!(
                 "`{}` not found. Install it from the LLVM project \
                  (`cmake --build . --target {}`) and either add it to \
-                 your $PATH or set `lsp.{}.binary.path` in settings.json.",
+                 your $PATH or set `lsp.{}.settings.path` in settings.json.",
                 self.default_binary(),
                 self.default_binary(),
                 self.id()

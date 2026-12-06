@@ -65,7 +65,7 @@ git clone https://github.com/felixtensor/zed-mlir.git
 
 ### LSP 代码智能
 
-安装 `mlir-lsp-server`、`mlir-pdll-lsp-server` 和 `tblgen-lsp-server` 后，可使用各服务器为对应语言提供的 LSP 功能。建议在 Zed 中配置各服务器的二进制文件路径；也可以选择将其所在目录加入当前 worktree 的 `$PATH`。能力矩阵、构建方法和配置项见 [Language Server Setup](LANGUAGE_SERVER.md#configure-lsp)（仅英文），SSH 远程开发见 [SSH Remote Development](REMOTE_DEVELOPMENT.md)（仅英文）。
+安装 `mlir-lsp-server`、`mlir-pdll-lsp-server` 和 `tblgen-lsp-server` 后，可使用各服务器为对应语言提供的 LSP 功能。建议在 Zed 中配置各服务器的 `settings.path`；也可以选择将其所在目录加入当前 worktree 的 `$PATH`。能力矩阵、构建方法和配置项见 [Language Server Setup](LANGUAGE_SERVER.md#configure-zed)（仅英文），SSH 远程开发见 [SSH Remote Development](REMOTE_DEVELOPMENT.md)（仅英文）。
 
 ### Vim 模式
 

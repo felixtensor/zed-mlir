@@ -53,12 +53,14 @@ Linux-only language-server paths for a remote SSH workspace.
 
 ## How the Extension Resolves Paths
 
-The extension asks Zed for settings and environment information for the current
-worktree. The server command is resolved in this order:
+When `lsp.<server-id>.binary.path` is set, Zed launches that binary directly
+and bypasses the extension's command resolver (so structured `settings.*`
+options and compilation-database auto-detection do not apply). Otherwise, the
+extension asks Zed for settings and environment information for the current
+worktree and resolves the executable in this order:
 
-1. `lsp.<server-id>.binary.path`
-2. `lsp.<server-id>.settings.path`
-3. The worktree's `PATH`
+1. `lsp.<server-id>.settings.path`
+2. The worktree's `PATH`
 
 In a local workspace, those values are resolved against the local machine. In an
 SSH remote workspace, they are resolved against the remote server.
