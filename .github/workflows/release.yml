@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github-release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify extension version
+        shell: python
+        run: |
+          import os
+          import tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path("extension.toml").read_text())["version"]
+          package = tomllib.loads(Path("Cargo.toml").read_text())["package"]
+          locked = tomllib.loads(Path("Cargo.lock").read_text())["package"]
+          if package["version"] != version or not any(
+              p["name"] == package["name"] and p["version"] == version for p in locked
+          ):
+              raise SystemExit("Version mismatch between extension.toml, Cargo.toml and Cargo.lock")
+
+          tag = f"v{version}"
+          if os.environ["GITHUB_REF_NAME"] != tag:
+              raise SystemExit(f"Expected tag {tag} for this extension version")
+
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
+        uses: felixtensor/extract-release-notes@ff17c4307c849f73516f6c85a3e53fa51f7c3718 # v1.0.2
+        with:
+          version: ${{ github.ref_name }}
+
+      - name: Create release from the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_BODY: ${{ steps.changelog.outputs.body }}
+        run: |
+          printf '%s\n' "$RELEASE_BODY" | gh release create "$GITHUB_REF_NAME" \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file -
