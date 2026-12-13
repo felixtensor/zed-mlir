@@ -15,7 +15,7 @@ indentation, and [Vim text objects](VIM_MODE.md) work without them.
 ## Server Capabilities
 
 The following matrix reflects
-[`llvm/llvm-project@06bf4bfff830`](https://github.com/llvm/llvm-project/commit/06bf4bfff830).
+[`llvm/llvm-project@c1568852c9bb`](https://github.com/llvm/llvm-project/commit/c1568852c9bb).
 This extension does not pin or bundle LLVM, so capabilities may differ in other
 LLVM builds.
 
@@ -39,7 +39,7 @@ LLVM builds.
 Diagnostics use the standard `textDocument/publishDiagnostics` notification,
 which is not advertised in the initialization capability object.
 MLIR document symbols require the client to advertise hierarchical document
-symbols.
+symbols (Zed does).
 
 Completion items from the MLIR and PDLL servers are classified by their LSP kind
 and detail, so values, blocks, dialects, operations, types, attributes,
@@ -170,6 +170,43 @@ handled directly by Zed:
 
 After changing a server's launch settings, open the command palette and run
 `zed: restart language server`.
+
+### Semantic Document Symbols
+
+By default, Zed builds outlines and breadcrumbs from Tree-sitter queries
+(`document_symbols` defaults to `"off"`). In MLIR, the offline Tree-sitter
+outline covers `func.func`, `llvm.func`, `module`, `builtin.module`, and block
+labels.
+
+When `mlir-lsp-server` (or `mlir-pdll-lsp-server`) is configured, you can opt in
+to semantic LSP document symbols per language:
+
+```jsonc
+{
+  "languages": {
+    "MLIR": {
+      "document_symbols": "on"
+    },
+    "PDLL": {
+      "document_symbols": "on"
+    }
+  }
+}
+```
+
+With `document_symbols` enabled for MLIR, `mlir-lsp-server` populates the
+outline from registered IR interfaces (`SymbolOpInterface`,
+`FunctionOpInterface`, and `SymbolTable`, including `// -----` split-file
+chunks). Two trade-offs apply:
+
+- Zed does not fall back to Tree-sitter while `document_symbols` is `"on"`, and
+  `mlir-lsp-server` clears the parsed IR of a chunk on parse errors, so the
+  affected chunk's outline is temporarily empty while editing invalid syntax.
+- Out-of-tree dialects that use custom assembly syntax (for example CIRCT, IREE,
+  or Triton) require a project-specific LSP server built with
+  `MlirLspServerMain` (configured via `lsp.mlir-lsp-server.settings.path`) to
+  resolve their symbols; stock `mlir-lsp-server` only knows upstream LLVM
+  dialects.
 
 ### SSH Remote Development
 

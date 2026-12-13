@@ -14,13 +14,18 @@ has every object.
 | PDLL | top-level `Pattern`, `Constraint`, `Rewrite` | — |
 | TableGen | named `def`, `defm` | `class`, `multiclass` |
 
-`gc` takes the surrounding run of comments in all three languages.
+After an operator, `gc` targets the surrounding run of comments in all three
+languages. For example, `dgc` deletes the run.
 
 The mapping follows each grammar's node shapes rather than applying one rule
 everywhere:
 
 - **MLIR** gives the function object to `func.func` and `llvm.func`, and the
-  class object to modules. Other regions and blocks are nested operation bodies
+  class object to modules. `if` and `ic` select the contents of the body
+  region; on bodyless declarations such as `func.func private @extern(i32) ->
+  i32` or `llvm.func @malloc(i64) -> !llvm.ptr` (and empty `{}` bodies), there
+  is no inner body capture, so Zed falls back to the `af` / `ac` range (the
+  whole declaration). Other regions and blocks are nested operation bodies
   rather than file sections, so treating them as classes would make `ac` select
   an arbitrary nesting level.
 - **PDLL** gives the function object to its three top-level declarations, and
