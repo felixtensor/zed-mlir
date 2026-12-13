@@ -1,7 +1,7 @@
 id = "mlir-tablegen"
 name = "MLIR"
 description = "MLIR, TableGen, and PDLL support."
-version = "0.6.3"
+version = "0.6.4"
 schema_version = 1
 authors = [
     "felixtensor <xubuyun@outlook.com>",
