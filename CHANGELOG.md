@@ -7,6 +7,65 @@ last commit that still declared version 0.1.0.
 
 For future plans, see [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## [v0.6.4] - 2026-12-13
+
+### Added
+
+- Added `overrides.scm` scope queries for MLIR, TableGen, and PDLL so
+  `not_in = ["comment", "string"]` skips quote auto-closing inside comments and
+  ordinary strings while keeping normal pairing inside PDLL and TableGen
+  `[{ ... }]` code blocks.
+- Added MLIR auto-indentation rules for block labels (`^bb0:` / `^bb1:` using
+  Zed's `@start` and `@outdent` semantics) and multiline containers
+  (`dictionary_attribute`, `array_attribute`, `func_arg_list`, and
+  `block_arg_list`).
+- Added `scripts/check-queries.sh` and a CI gate that compiles and smoke-tests
+  all 20 Tree-sitter queries against the exact grammar commits pinned in
+  `extension.toml`, with per-query timeouts and official Zed capture whitelist
+  validation.
+- Added a workflow that creates a GitHub Release from the matching changelog
+  section when a `vX.Y.Z` tag is pushed.
+
+### Changed
+
+- Updated the MLIR grammar to `tree-sitter-mlir` v0.2.2 (`3153ed1`).
+  MLIR highlighting now recognizes the builtin type `mxi8` and the `=>`
+  operator in custom assembly. The parser also improves bracket-query
+  compilation and error recovery while editing incomplete operations.
+- Updated the PDLL grammar to `tree-sitter-pdll` v0.1.2 (`cf66af9`, external
+  `[{ ... }]` scanner, separate `string_block` / `code_block` nodes, and named
+  AST fields) and aligned the PDLL queries.
+- Updated the TableGen grammar to `tree-sitter-tablegen` v0.2.0+ (`ff867f0`,
+  broadened MLIR, LLVM, Clang, and LLDB corpus coverage, named AST fields,
+  `block`, `!switch`, nested block comments, and exposed `variable_substitution`
+  `$` / `name:` nodes) and aligned the TableGen queries.
+- Clarified Zed's native `binary.path` and `binary.arguments` override semantics
+  versus the extension's structured `settings.*` options in
+  `docs/LANGUAGE_SERVER.md`, `docs/REMOTE_DEVELOPMENT.md`, the READMEs, and
+  missing-binary error messages.
+- Documented opting into Zed's `document_symbols: "on"` for MLIR and PDLL
+  semantic outlines, noted bodyless-declaration `if` / `ic` fallback in
+  `docs/VIM_MODE.md`, and refreshed the LLVM server capabilities audit
+  (`c1568852c9bb`), `docs/ROADMAP.md`, and `CONTRIBUTING.md`.
+
+### Improved
+
+- Refined TableGen C++ injections to cover MLIR `*Builder` anonymous-record
+  positional arguments and LLVM backend `MCOperandPredicate`,
+  `GISelPredicateCode`, and `AltOrderSelect` fields, inject each `code_literal`
+  as one continuous C++ layer while preserving `$var` `@variable.special`
+  highlighting and comment coloring, and remove the unused `builders` field
+  match.
+
+### Fixed
+
+- Fixed PDLL `pattern metadata` (`benefit`, `recursion`) completion-label
+  highlighting to use `keyword`, matching `languages/pdll/highlights.scm`.
+- Fixed MLIR symbol references inside pretty-dialect attributes and types (such
+  as `#acc.routine_info<[@acc_routine_0]>`) so `@name`, `@"quoted"`, and
+  `@mod::@sym` highlight as complete `@string.special.symbol` tokens while
+  preserving `@string` scope overrides on quoted names.
+
 ## [v0.6.3] - 2026-09-01
 
 ### Added
@@ -334,6 +393,7 @@ For future plans, see [docs/ROADMAP.md](docs/ROADMAP.md).
   [`felixtensor/tree-sitter-mlir`](https://github.com/felixtensor/tree-sitter-mlir)
   before the first tagged baseline.
 
+[v0.6.4]: https://github.com/felixtensor/zed-mlir/compare/v0.6.3...v0.6.4
 [v0.6.3]: https://github.com/felixtensor/zed-mlir/compare/v0.6.2...v0.6.3
 [v0.6.2]: https://github.com/felixtensor/zed-mlir/compare/v0.6.1...v0.6.2
 [v0.6.1]: https://github.com/felixtensor/zed-mlir/compare/v0.6.0...v0.6.1
