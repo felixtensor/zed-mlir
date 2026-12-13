@@ -21,7 +21,7 @@
   - `mlir-pdll-lsp-server` for `.pdll`
   - `tblgen-lsp-server` for `.td`
 - **Rich completion labels** — completion items from the MLIR and PDLL language servers are classified by their LSP kind and detail, so values, blocks, dialects, operations, types, attributes, constraints, and include paths are colored consistently.
-- **Editing ergonomics** — bracket matching, auto-close pairs, and indentation tuned for each language.
+- **Editing ergonomics** — bracket matching, scope-aware auto-close pairs (skipping quotes inside comments and strings), and indentation tuned for each language.
 - **Vim text objects** — function and comment objects in all three languages, class objects where the grammar has a matching construct, and the motions built on them.
 
 ## Prerequisites

@@ -135,15 +135,18 @@ When updating a grammar pin:
 2. Use a public commit that Zed can fetch.
 3. Describe relevant node or field changes.
 4. Review every query consumer for that language: `highlights.scm`,
-   `injections.scm`, `outline.scm`, `indents.scm`, and `brackets.scm` where
-   present.
-5. Load or compile affected queries against the exact new pin.
+   `injections.scm`, `outline.scm`, `indents.scm`, `brackets.scm`,
+   `overrides.scm`, and `textobjects.scm` where present.
+5. Run `./scripts/check-queries.sh` to compile and smoke-test every query
+   against the exact pinned grammar commits.
 6. Re-test the original issue reproducer.
 
-The repository does not yet have an automated CI gate that compiles every query
-against every pinned grammar. Until that roadmap item is implemented, describe
-the dev-extension and representative-file checks performed for grammar pins and
-query changes.
+CI runs `./scripts/check-queries.sh` automatically on every pull request to
+verify representative fixture parsing, per-query compilation timeouts, non-empty
+captures, and official Zed capture whitelists against the exact commits in
+`extension.toml`. Locally, pass `--use-local-grammars` to reuse clean local
+`grammars/<name>` checkouts. Also describe any dev-extension and
+representative-file checks performed for grammar pins and query changes.
 
 ### Editing and navigation changes
 
